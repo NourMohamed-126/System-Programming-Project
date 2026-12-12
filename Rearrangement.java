@@ -195,7 +195,7 @@ public class Rearrangement {
         return s;
     }
 
-    private int getSize(SourceLine line) {
+    public int getSize(SourceLine line) {
         String op = line.opcode;
         if (op.startsWith("+")) return 4;
         if (op.startsWith("&")) return 3;

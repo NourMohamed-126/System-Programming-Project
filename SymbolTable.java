@@ -9,7 +9,7 @@ public class SymbolTable {
         table = new HashMap<>();
     }
 
-    public void addForwardReference(String name, int address, int lineNumber) {
+    public void addForwardReference(String name, int address, int lineNumber, SourceLine sourceline ) {
 
         SymbolEntry symbol = table.get(name);
 
@@ -20,7 +20,7 @@ public class SymbolTable {
 
         if (!symbol.isDefined()) {
             ForwardReference reference =
-                    new ForwardReference(address, lineNumber);
+                    new ForwardReference(address, sourceline);
 
             symbol.addForwardReference(reference);
         }
@@ -41,7 +41,7 @@ public class SymbolTable {
 
         symbol.define(address);
 
-        return symbol.getForwardReferences();
+        return symbol.takeForwardReference();
     }
 
     public SymbolEntry getSymbol(String name) {

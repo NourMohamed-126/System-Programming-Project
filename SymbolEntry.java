@@ -53,6 +53,11 @@ public class SymbolEntry {
     public void addForwardReference(ForwardReference reference){
         forwardReferences.add(reference);
     }
+    public List<ForwardReference> takeForwardReference(){
+        List<ForwardReference> references = new ArrayList<>(forwardReferences);
+        forwardReferences.clear();
+        return references;
+    }
 }
 
 

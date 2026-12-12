@@ -2,10 +2,12 @@ public class ForwardReference {
 // instruction use symbol before it define
         private int address;
         private int lineNumber;
+        private SourceLine sourceline;
 
-        public ForwardReference(int address, int lineNumber) {
+        public ForwardReference(int address, SourceLine sourceline) {
             this.address = address;
-            this.lineNumber = lineNumber;
+            this.sourceline = sourceline;
+            this.lineNumber = sourceline.lineNum;
         }
 
         public int getAddress() {
@@ -23,6 +25,14 @@ public class ForwardReference {
         public void setLineNumber(int lineNumber) {
             this.lineNumber = lineNumber;
         }
+
+        public SourceLine getSourceline() {
+        return sourceline;
     }
+
+        public void setSourceline(SourceLine sourceline) {
+        this.sourceline = sourceline;
+    }
+}
 
 

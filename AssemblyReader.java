@@ -7,7 +7,7 @@ import java.util.List;
 
 public class AssemblyReader {
 
-    private static final List<String> MNEMONICS = Arrays.asList(
+    public static final List<String> MNEMONICS = Arrays.asList(
             "START", "END", "LTORG", "RESW", "RESB", "WORD", "BYTE",
             "FIX", "FLOAT", "NORM",
             "ADDR", "CLEAR", "COMPR", "DIVR", "MULR", "RMO", "SHIFTL", "SHIFTR", "SUBR", "SVC", "TIXR",
@@ -17,6 +17,7 @@ public class AssemblyReader {
             "STI", "STL", "STS", "STSW", "STT", "STX", "SUB", "SUBF", "TD", "TIX", "WD",
             "ADDK", "SUBK"
     );
+
 
     public List<SourceLine> read(String filePath) throws IOException {
         List<String> rawLines = Files.readAllLines(Path.of(filePath));
