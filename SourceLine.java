@@ -13,6 +13,8 @@ public class SourceLine {
     public String label;
     public String opcode;
     public String operand;
+    //example LOOP LDA VALUE
+    // label= LOOP , opcode = LDA , operand= VALUE
 
     public SourceLine(int lineNum, String raw, boolean skip, String label, String opcode, String operand) {
         this.lineNum = lineNum;

@@ -2,7 +2,7 @@ import java.util.HashMap;
 import java.util.List;
 
 public class SymbolTable {
-// hashmap key=string(symbol), value=symbolEntry6
+// hashmap key=string(symbol), value=symbolEntry(data)
     private HashMap<String, SymbolEntry> table;
 
     public SymbolTable() {

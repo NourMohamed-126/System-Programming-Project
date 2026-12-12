@@ -5,30 +5,24 @@ import java.util.Map;
 
     public class LiteralTable {
 
-        private Map<String, LiteralEntry> table;
+        private Map<String, LiteralEntry> table;     // key= C'EOF', value=literalentry(data)
 
         public LiteralTable() {
-            table = new LinkedHashMap<>();
+            table = new LinkedHashMap<>(); // linked 3shan nhafez 3la order el literals
         }
 
         // Calculate the literal size in bytes
         private int calculateLength(String literal) {
 
-            if (literal == null || literal.length() < 4
-                    || literal.charAt(0) != '=') {
+            if (literal == null || literal.length() < 5 || literal.charAt(0) != '=' || literal.charAt(1)!='C' && literal.charAt(1)!='X'
+            || literal.charAt(2) != '\'' || literal.charAt(literal.length() - 1)!= '\'') {
                 throw new IllegalArgumentException(
                         "Invalid literal: " + literal);
             }
 
             char type = literal.charAt(1);
 
-            if (literal.charAt(2) != '\''
-                    || literal.charAt(literal.length() - 1) != '\'') {
-                throw new IllegalArgumentException(
-                        "Invalid literal: " + literal);
-            }
-
-            String value = literal.substring(3, literal.length() - 1);
+            String value = literal.substring(3, literal.length() - 1); // value contain content el inside el literal as "=C'EOF'", value= "EOF"
 
             if (type == 'C') {
                 return value.length();
@@ -40,7 +34,7 @@ import java.util.Map;
                             "Odd number of hex digits: " + literal);
                 }
 
-                if (!value.matches("[0-9A-Fa-f]*")) {
+                if (!value.matches("[0-9A-Fa-f]+")) { // + de wahed aw akter, example "F", "F1"
                     throw new IllegalArgumentException(
                             "Invalid hexadecimal literal: " + literal);
                 }
@@ -53,10 +47,7 @@ import java.util.Map;
         }
 
         // Add a literal reference
-        public LiteralEntry addReference(
-                String literal,
-                int address,
-                SourceLine sourceLine) {
+        public LiteralEntry addReference(String literal, int address, SourceLine sourceLine) {
 
             LiteralEntry entry = table.get(literal);
 
@@ -68,10 +59,8 @@ import java.util.Map;
             }
 
             if (!entry.isPlaced()) {
-                LiteralReference reference =
-                        new LiteralReference(address, sourceLine);
-
-                entry.addForwardReference(reference);
+                LiteralReference reference = new LiteralReference(address, sourceLine);
+                entry.addLiteralReference(reference);
             }
 
             return entry;
@@ -92,9 +81,7 @@ import java.util.Map;
         }
 
         // Place a literal in the pool
-        public List<LiteralReference> placeLiteral(
-                String literal,
-                int address) {
+        public List<LiteralReference> placeLiteral( String literal, int address) {
 
             LiteralEntry entry = table.get(literal);
 
@@ -110,7 +97,7 @@ import java.util.Map;
 
             entry.place(address);
 
-            return entry.takeForwardReferences();
+            return entry.takeLiteralReferences();
         }
 
         public LiteralEntry getLiteral(String literal) {

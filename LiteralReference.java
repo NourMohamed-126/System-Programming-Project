@@ -1,5 +1,5 @@
 public class LiteralReference {
-// da store el instruction eli used el literal 3ashan y3mel correction b3den
+// da store el instruction eli used el literal 3ashan y3mel correction lma el literal ytht fe el literal pool
         private int address;
         private int lineNumber;
         private SourceLine sourceLine;
