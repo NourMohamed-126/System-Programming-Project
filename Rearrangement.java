@@ -34,7 +34,7 @@ public class Rearrangement {
         rearrangedLines = new ArrayList<>(original);
         reportLines.clear();
 
-        List<Integer> origAddrs = getAddresses(original);
+        List<Integer> originalAddresses = getAddresses(original);
         List<Integer> movedLineNums = new ArrayList<>();
 
         for (SourceLine line : original) {
@@ -51,22 +51,26 @@ public class Rearrangement {
             List<SourceLine> trial =
                     buildOrder(original, testMoveSet);
 
-            List<Integer> trialAddrs =
+            List<Integer> trialAddresses =
                     getAddresses(trial);
 
             String blocker = checkIfOutOfRange(
                     original,
-                    origAddrs,
+                    originalAddresses,
                     trial,
-                    trialAddrs,
+                    trialAddresses,
                     line.label
             );
 
             if (blocker == null) {
+
                 movedLineNums.add(line.lineNum);
                 rearrangedLines = trial;
+
                 reportLines.add(line.label + " : MOVED");
+
             } else {
+
                 reportLines.add(
                         line.label + " : NOT MOVED (blocked by "
                                 + blocker + ")"
@@ -96,8 +100,8 @@ public class Rearrangement {
         if (reportLines.isEmpty()) {
             sb.append("No movable variables.\n");
         } else {
-            for (String r : reportLines) {
-                sb.append(r).append("\n");
+            for (String report : reportLines) {
+                sb.append(report).append("\n");
             }
         }
 
@@ -146,8 +150,10 @@ public class Rearrangement {
 
             if (!line.skip && opcode.equals("START")) {
                 start = line;
+
             } else if (moveNums.contains(line.lineNum)) {
                 moved.add(line);
+
             } else {
                 rest.add(line);
             }
@@ -164,19 +170,19 @@ public class Rearrangement {
     }
 
     private String checkIfOutOfRange(
-            List<SourceLine> orig,
-            List<Integer> origAddrs,
+            List<SourceLine> original,
+            List<Integer> originalAddresses,
             List<SourceLine> trial,
-            List<Integer> trialAddrs,
+            List<Integer> trialAddresses,
             String varName) {
 
-        int origVarAddr =
-                findSymbolAddr(orig, origAddrs, varName);
+        int originalVarAddr =
+                findSymbolAddr(original, originalAddresses, varName);
 
         int trialVarAddr =
-                findSymbolAddr(trial, trialAddrs, varName);
+                findSymbolAddr(trial, trialAddresses, varName);
 
-        if (origVarAddr == -1 || trialVarAddr == -1) {
+        if (originalVarAddr == -1 || trialVarAddr == -1) {
             return null;
         }
 
@@ -193,26 +199,29 @@ public class Rearrangement {
                 continue;
             }
 
-            int origIdx =
-                    findIndexByLineNum(orig, line.lineNum);
+            int originalIndex =
+                    findIndexByLineNum(original, line.lineNum);
 
-            if (origIdx == -1) {
+            if (originalIndex == -1) {
                 continue;
             }
 
-            int origDisp =
-                    origVarAddr - (origAddrs.get(origIdx) + 3);
+            int originalDisp =
+                    originalVarAddr
+                            - (originalAddresses.get(originalIndex) + 3);
 
             int trialDisp =
-                    trialVarAddr - (trialAddrs.get(i) + 3);
+                    trialVarAddr
+                            - (trialAddresses.get(i) + 3);
 
-            boolean wasOk =
-                    origDisp >= -2048 && origDisp <= 2047;
+            boolean wasValid =
+                    originalDisp >= -2048 && originalDisp <= 2047;
 
-            boolean nowOk =
+            boolean nowValid =
                     trialDisp >= -2048 && trialDisp <= 2047;
 
-            if (wasOk && !nowOk) {
+            if (wasValid && !nowValid) {
+
                 return "Line " + line.lineNum
                         + " (" + line.raw.trim() + ")";
             }
@@ -223,15 +232,13 @@ public class Rearrangement {
 
     private List<Integer> getAddresses(List<SourceLine> lines) {
 
-        List<Integer> addrs = new ArrayList<>();
+        List<Integer> addresses = new ArrayList<>();
 
         int loc = 0;
 
-        List<String> pendingLiterals = new ArrayList<>();
-
         for (SourceLine line : lines) {
 
-            addrs.add(loc);
+            addresses.add(loc);
 
             if (line.skip) {
                 continue;
@@ -244,44 +251,29 @@ public class Rearrangement {
             if (opcode.equals("START")) {
 
                 loc = parseHex(line.operand);
-
-                addrs.set(addrs.size() - 1, loc);
+                addresses.set(addresses.size() - 1, loc);
 
                 continue;
-            }
-
-            if (line.operand != null) {
-
-                String operand = line.operand.trim();
-
-                if (operand.startsWith("=")
-                        && !pendingLiterals.contains(operand)) {
-
-                    pendingLiterals.add(operand);
-                }
             }
 
             if (opcode.equals("LTORG")
                     || opcode.equals("END")) {
 
-                for (String lit : pendingLiterals) {
-                    loc += getLiteralSize(lit);
-                }
+                // يتم حجز مساحة الـ Literals بواسطة PassOne.
+                // لا نحسبها هنا مرة ثانية حتى لا تتكرر المساحة.
 
-                pendingLiterals.clear();
-
-            } else {
-
-                loc += getSize(line);
+                continue;
             }
+
+            loc += getSize(line);
         }
 
-        return addrs;
+        return addresses;
     }
 
     private int findSymbolAddr(
             List<SourceLine> lines,
-            List<Integer> addrs,
+            List<Integer> addresses,
             String name) {
 
         for (int i = 0; i < lines.size(); i++) {
@@ -290,10 +282,11 @@ public class Rearrangement {
 
             if (!line.skip
                     && line.label != null
+                    && line.opcode != null
                     && name.equalsIgnoreCase(line.label)
                     && !line.opcode.equalsIgnoreCase("START")) {
 
-                return addrs.get(i);
+                return addresses.get(i);
             }
         }
 
@@ -321,49 +314,49 @@ public class Rearrangement {
             return false;
         }
 
-        String op = line.opcode.trim().toUpperCase();
+        String opcode = line.opcode.trim().toUpperCase();
 
-        if (op.startsWith("+") || op.startsWith("&")) {
+        if (opcode.startsWith("+") || opcode.startsWith("&")) {
             return false;
         }
 
-        if (DIRECTIVES.contains(op)
-                || FMT1.contains(op)
-                || FMT2.contains(op)
-                || FMT5.contains(op)) {
+        if (DIRECTIVES.contains(opcode)
+                || FMT1.contains(opcode)
+                || FMT2.contains(opcode)
+                || FMT5.contains(opcode)) {
             return false;
         }
 
-        return AssemblyReader.MNEMONICS.contains(op);
+        return AssemblyReader.MNEMONICS.contains(opcode);
     }
 
-    private String cleanOperand(String op) {
+    private String cleanOperand(String operand) {
 
-        if (op == null || op.isEmpty()) {
+        if (operand == null || operand.isEmpty()) {
             return "";
         }
 
-        String s = op.trim();
+        String value = operand.trim();
 
-        if (s.startsWith("=")) {
+        if (value.startsWith("=")) {
             return "";
         }
 
-        if (s.startsWith("#") || s.startsWith("@")) {
-            s = s.substring(1).trim();
+        if (value.startsWith("#") || value.startsWith("@")) {
+            value = value.substring(1).trim();
         }
 
-        int comma = s.indexOf(',');
+        int comma = value.indexOf(',');
 
         if (comma != -1) {
-            s = s.substring(0, comma).trim();
+            value = value.substring(0, comma).trim();
         }
 
-        if (s.matches("[+-]?\\d+")) {
+        if (value.matches("[+-]?\\d+")) {
             return "";
         }
 
-        return s;
+        return value;
     }
 
     public int getSize(SourceLine line) {
@@ -372,75 +365,76 @@ public class Rearrangement {
             return 0;
         }
 
-        String op = line.opcode.trim().toUpperCase();
+        String opcode = line.opcode.trim().toUpperCase();
 
-        if (op.startsWith("+")) {
+        if (opcode.startsWith("+")) {
             return 4;
         }
 
-        if (op.startsWith("&")) {
+        if (opcode.startsWith("&")) {
             return 3;
         }
 
-        if (FMT1.contains(op)) {
+        if (FMT1.contains(opcode)) {
             return 1;
         }
 
-        if (FMT2.contains(op)) {
+        if (FMT2.contains(opcode)) {
             return 2;
         }
 
-        if (FMT5.contains(op)) {
+        if (FMT5.contains(opcode)) {
             return 3;
         }
 
-        if (op.equals("WORD")) {
+        if (opcode.equals("WORD")) {
             return 3;
         }
 
-        if (op.equals("RESW")) {
+        if (opcode.equals("RESW")) {
             return 3 * parseDec(line.operand);
         }
 
-        if (op.equals("RESB")) {
+        if (opcode.equals("RESB")) {
             return parseDec(line.operand);
         }
 
-        if (op.equals("BYTE")) {
-            return getLiteralSize("=" + line.operand);
+        if (opcode.equals("BYTE")) {
+            return getLiteralSize(line.operand);
         }
 
-        if (DIRECTIVES.contains(op)) {
+        if (DIRECTIVES.contains(opcode)) {
             return 0;
         }
 
         return 3;
     }
 
-    private int getLiteralSize(String lit) {
+    private int getLiteralSize(String literal) {
 
-        if (lit == null) {
+        if (literal == null) {
             throw new IllegalArgumentException("Null literal");
         }
 
-        String s = lit.trim();
+        String value = literal.trim();
 
-        if (s.startsWith("=")) {
-            s = s.substring(1).trim();
+        if (value.startsWith("=")) {
+            value = value.substring(1).trim();
         }
 
-        if (s.length() < 3
-                || s.charAt(1) != '\''
-                || s.charAt(s.length() - 1) != '\'') {
+        if (value.length() < 3
+                || value.charAt(1) != '\''
+                || value.charAt(value.length() - 1) != '\'') {
 
             throw new IllegalArgumentException(
-                    "Invalid literal: " + lit
+                    "Invalid literal: " + literal
             );
         }
 
-        char type = Character.toUpperCase(s.charAt(0));
+        char type = Character.toUpperCase(value.charAt(0));
 
-        String body = s.substring(2, s.length() - 1);
+        String body =
+                value.substring(2, value.length() - 1);
 
         if (type == 'C') {
             return body.length();
@@ -451,13 +445,13 @@ public class Rearrangement {
             if (body.isEmpty() || body.length() % 2 != 0) {
                 throw new IllegalArgumentException(
                         "Hex literal must contain an even number of digits: "
-                                + lit
+                                + literal
                 );
             }
 
             if (!body.matches("[0-9A-Fa-f]+")) {
                 throw new IllegalArgumentException(
-                        "Invalid hexadecimal literal: " + lit
+                        "Invalid hexadecimal literal: " + literal
                 );
             }
 
@@ -465,40 +459,44 @@ public class Rearrangement {
         }
 
         throw new IllegalArgumentException(
-                "Unknown literal type: " + lit
+                "Unknown literal type: " + literal
         );
     }
 
-    private int parseHex(String s) {
+    private int parseHex(String value) {
 
-        if (s == null || s.trim().isEmpty()) {
+        if (value == null || value.trim().isEmpty()) {
             throw new IllegalArgumentException(
                     "Missing START address"
             );
         }
 
         try {
-            return Integer.parseInt(s.trim(), 16);
+            return Integer.parseInt(value.trim(), 16);
+
         } catch (NumberFormatException e) {
+
             throw new IllegalArgumentException(
-                    "Invalid START address: " + s
+                    "Invalid START address: " + value
             );
         }
     }
 
-    private int parseDec(String s) {
+    private int parseDec(String value) {
 
-        if (s == null || !s.trim().matches("\\d+")) {
+        if (value == null || !value.trim().matches("\\d+")) {
             throw new IllegalArgumentException(
-                    "Invalid decimal value: " + s
+                    "Invalid decimal value: " + value
             );
         }
 
         try {
-            return Integer.parseInt(s.trim());
+            return Integer.parseInt(value.trim());
+
         } catch (NumberFormatException e) {
+
             throw new IllegalArgumentException(
-                    "Decimal value out of range: " + s
+                    "Decimal value out of range: " + value
             );
         }
     }

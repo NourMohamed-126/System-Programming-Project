@@ -68,7 +68,6 @@ public class PassOne {
             }
 
             int currentAddress = locctr;
-
             int size;
 
             try {
@@ -120,7 +119,6 @@ public class PassOne {
                             size,
                             lineError
                     );
-
                     break;
 
                 case "START":
@@ -136,7 +134,6 @@ public class PassOne {
                             "Line " + line.lineNum
                                     + ": START is only allowed at the beginning"
                     );
-
                     break;
 
                 default:
@@ -147,15 +144,12 @@ public class PassOne {
                             size,
                             lineError
                     );
-
                     break;
             }
         }
 
         if (!endFound) {
-
             result.addError("Missing END statement");
-
         }
 
         result.setProgramLength(locctr - startAddress);
@@ -179,17 +173,8 @@ public class PassOne {
             );
         }
 
-        try {
-
-            startAddress =
-                    Integer.parseInt(line.operand.trim(), 16);
-
-        } catch (NumberFormatException e) {
-
-            throw new IllegalArgumentException(
-                    "START address is out of range"
-            );
-        }
+        startAddress =
+                Integer.parseInt(line.operand.trim(), 16);
 
         if (startAddress < 0 || startAddress > 0xFFFFF) {
             throw new IllegalArgumentException(
@@ -252,12 +237,7 @@ public class PassOne {
             registerWordReference(line, address);
         }
 
-        addIntermediate(
-                line,
-                address,
-                size,
-                error
-        );
+        addIntermediate(line, address, size, error);
 
         locctr += size;
     }
@@ -287,20 +267,13 @@ public class PassOne {
             );
 
             locctr += size;
-
             return;
         }
 
         registerSymbolReference(line, address);
-
         registerLiteralReference(line, address);
 
-        addIntermediate(
-                line,
-                address,
-                size,
-                error
-        );
+        addIntermediate(line, address, size, error);
 
         locctr += size;
     }
@@ -316,7 +289,6 @@ public class PassOne {
             return;
         }
 
-        // Format 1, 2 and 5 do not use ordinary symbol references.
         if (isFormat1(opcode)
                 || isFormat2(opcode)
                 || isFormat5(opcode)) {
@@ -325,27 +297,18 @@ public class PassOne {
 
         String operand = line.operand.trim();
 
-        // Remove immediate or indirect prefix.
         if (operand.startsWith("#")
                 || operand.startsWith("@")) {
-
             operand = operand.substring(1).trim();
         }
 
-        // Remove indexed register.
         int comma = operand.indexOf(',');
 
         if (comma != -1) {
             operand = operand.substring(0, comma).trim();
         }
 
-        // Literal reference is handled separately.
-        if (operand.startsWith("=")) {
-            return;
-        }
-
-        // Numeric constants are not symbols.
-        if (isNumeric(operand)) {
+        if (operand.startsWith("=") || isNumeric(operand)) {
             return;
         }
 
@@ -458,12 +421,10 @@ public class PassOne {
     }
 
     private boolean isKnownInstruction(String opcode) {
-
         return assemblyReader.MNEMONICS.contains(opcode);
     }
 
     private boolean isFormat1(String opcode) {
-
         return opcode.equals("FIX")
                 || opcode.equals("FLOAT")
                 || opcode.equals("NORM");
@@ -485,20 +446,11 @@ public class PassOne {
     }
 
     private boolean isFormat5(String opcode) {
-
         return opcode.equals("ADDK")
                 || opcode.equals("SUBK");
     }
 
-    private boolean isValidSymbolReference(String opcode) {
-
-        return !isFormat1(opcode)
-                && !isFormat2(opcode)
-                && !isFormat5(opcode);
-    }
-
     private String normalizeSymbol(String symbol) {
-
         return symbol.trim().toUpperCase(Locale.ROOT);
     }
 
@@ -513,7 +465,6 @@ public class PassOne {
 
         if (opcode.startsWith("+")
                 || opcode.startsWith("&")) {
-
             opcode = opcode.substring(1);
         }
 
