@@ -1,15 +1,21 @@
-import java.util.HashMap;
+
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class SymbolTable {
-// hashmap key=string(symbol), value=symbolEntry(data)
-    private HashMap<String, SymbolEntry> table;
+
+    private Map<String, SymbolEntry> table;
 
     public SymbolTable() {
-        table = new HashMap<>();
+        table = new LinkedHashMap<>();
     }
 
-    public void addForwardReference(String name, int address, int lineNumber, SourceLine sourceline ) {
+    public void addForwardReference(
+            String name,
+            int address,
+            int lineNumber,
+            SourceLine sourceline) {
 
         SymbolEntry symbol = table.get(name);
 
@@ -51,6 +57,5 @@ public class SymbolTable {
     public boolean isDefined(String name) {
         SymbolEntry symbol = table.get(name);
         return symbol != null && symbol.isDefined();
-        //isdefined() el tanya de el fe el Symbol entry
     }
 }
