@@ -11,10 +11,9 @@ public class OpcodeTable {
         // Format 1
         add("FIX", 0xC4, 1);
         add("FLOAT", 0xC0, 1);
-        add("HIO", 0xF4, 1);
         add("NORM", 0xC8, 1);
-        add("SIO", 0xF0, 1);
-        add("TIO", 0xF8, 1);
+
+
 
         // Format 2
         add("ADDR", 0x90, 2);
@@ -74,8 +73,8 @@ public class OpcodeTable {
         add("WD", 0xDC, 3);
 
         // Modified SIC/XE instructions
-        add("ADDK", 0xB9, 5);
-        add("SUBK", 0xB5, 5);
+        add("ADDK", 0xF8, 5);
+        add("SUBK", 0xF9, 5);
     }
 
     private static void add(String name, int opcode, int format) {

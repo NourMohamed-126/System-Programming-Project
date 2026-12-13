@@ -471,19 +471,9 @@ public class PassOne {
         return opcode;
     }
 
-    private void addIntermediate(
-            SourceLine line,
-            int address,
-            int size,
-            String error) {
+    private void addIntermediate(SourceLine line, int address, int size, String error) {
 
-        result.addIntermediateLine(
-                new IntermediateLine(
-                        line,
-                        address,
-                        size,
-                        error
-                )
+        result.addIntermediateLine(new IntermediateLine(line, address, size, error)
         );
     }
 }

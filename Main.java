@@ -8,7 +8,7 @@ public class Main {
 
     public static void main(String[] args) {
 
-        String inputFile = "G:\\Downloads\\TESTFW.txt.txt";        try {
+        String inputFile ="C:\\Users\\Hanin\\Downloads\\TESTFW.txt";        try {
 
             // Step 1: Create required objects
             AssemblyReader reader = new AssemblyReader();

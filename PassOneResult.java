@@ -1,10 +1,53 @@
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 public class PassOneResult {
+
+    public static class CorrectionEvent {
+        public static final String SYMBOL = "SYMBOL";
+        public static final String LITERAL = "LITERAL";
+
+        private final String type;
+        private final String name;
+        private final List<ForwardReference> symbolReferences;
+        private final List<LiteralReference> literalReferences;
+
+        public CorrectionEvent(
+                String type,
+                String name,
+                List<ForwardReference> symbolReferences,
+                List<LiteralReference> literalReferences) {
+
+            this.type = type;
+            this.name = name;
+
+            this.symbolReferences = symbolReferences == null
+                    ? new ArrayList<>()
+                    : new ArrayList<>(symbolReferences);
+
+            this.literalReferences = literalReferences == null
+                    ? new ArrayList<>()
+                    : new ArrayList<>(literalReferences);
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public List<ForwardReference> getSymbolReferences() {
+            return symbolReferences;
+        }
+
+        public List<LiteralReference> getLiteralReferences() {
+            return literalReferences;
+        }
+    }
 
     private List<IntermediateLine> intermediateLines;
     private SymbolTable symbolTable;
@@ -16,25 +59,21 @@ public class PassOneResult {
     private String programName;
     private String endOperand;
 
-    // Resolved forward references, grouped by symbol name
     private Map<String, List<ForwardReference>> resolvedSymbolReferences;
-
-    // Resolved literal references, grouped by literal text
     private Map<String, List<LiteralReference>> resolvedLiteralReferences;
 
-    // General errors
+    private List<CorrectionEvent> correctionEvents;
     private List<String> errors;
 
     public PassOneResult() {
-
         intermediateLines = new ArrayList<>();
-
         symbolTable = new SymbolTable();
         literalTable = new LiteralTable();
 
         resolvedSymbolReferences = new LinkedHashMap<>();
         resolvedLiteralReferences = new LinkedHashMap<>();
 
+        correctionEvents = new ArrayList<>();
         errors = new ArrayList<>();
     }
 
@@ -97,11 +136,17 @@ public class PassOneResult {
         resolvedSymbolReferences
                 .computeIfAbsent(symbol, k -> new ArrayList<>())
                 .addAll(references);
+
+        correctionEvents.add(new CorrectionEvent(
+                CorrectionEvent.SYMBOL,
+                symbol,
+                references,
+                null
+        ));
     }
 
     public Map<String, List<ForwardReference>>
     getResolvedSymbolReferences() {
-
         return resolvedSymbolReferences;
     }
 
@@ -116,16 +161,25 @@ public class PassOneResult {
         resolvedLiteralReferences
                 .computeIfAbsent(literal, k -> new ArrayList<>())
                 .addAll(references);
+
+        correctionEvents.add(new CorrectionEvent(
+                CorrectionEvent.LITERAL,
+                literal,
+                null,
+                references
+        ));
     }
 
     public Map<String, List<LiteralReference>>
     getResolvedLiteralReferences() {
-
         return resolvedLiteralReferences;
     }
 
-    public void addError(String error) {
+    public List<CorrectionEvent> getCorrectionEvents() {
+        return correctionEvents;
+    }
 
+    public void addError(String error) {
         if (error != null && !error.isEmpty()) {
             errors.add(error);
         }
