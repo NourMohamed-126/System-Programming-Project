@@ -33,11 +33,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Swing GUI for the one-pass SIC/XE assembler, with a Dark / Light theme.
- * Put this file next to the other .java files and run it.
- * No existing class is modified.
- */
+
 public class AssemblerGUI extends JFrame {
 
     public AssemblerGUI() {
@@ -56,9 +52,7 @@ public class AssemblerGUI extends JFrame {
         SwingUtilities.invokeLater(() -> new AssemblerGUI().setVisible(true));
     }
 
-    // ==================================================================
-    // Theme
-    // ==================================================================
+
 
     static final class Theme {
         boolean dark;
@@ -128,25 +122,27 @@ public class AssemblerGUI extends JFrame {
         return new Font(Font.SANS_SERIF, style, size);
     }
 
-    // ==================================================================
-    // Main content panel (everything lives here so it can also be
-    // created without a window)
-    // ==================================================================
 
     static class Content extends JPanel {
 
         private static final String SAMPLE =
-                "COPY    START   1000\n"
-              + "FIRST   LDA     ALPHA\n"
-              + "        ADD     BETA\n"
-              + "        STA     GAMMA\n"
-              + "        LDA     =C'EOF'\n"
-              + "        LDB     =X'05'\n"
-              + "        J       FIRST\n"
-              + "ALPHA   WORD    5\n"
-              + "BETA    WORD    7\n"
-              + "GAMMA   RESW    1\n"
-              + "        END     FIRST\n";
+                "TESTFW  START   0\n"
+                +"MSG     BYTE    C'OK'\n"
+                +"RESULT  RESW    1\n"
+                +"PTR     WORD    RESULT\n"
+                +"FIRST   LDA     #5\n"
+                + "        "+"+STA    RESULT\n"
+                + "        "+"&LDA    RESULT\n"
+                + "        "+"&STA    DONE\n"
+                + "        " +"ADD     =X'01'\n"
+                + "        " +"JEQ     DONE\n"
+                +"PTR2    WORD    DONE\n"
+                + "        " +"FLOAT\n"
+                + "        " +"CLEAR   X\n"
+                + "        " +"ADDK    X,5\n"
+                +"DONE    RSUB\n"
+                + "        " +"LTORG\n"
+                + "        " +"END     FIRST\n";
 
         private final JTextPane sourcePane = new NoWrapPane();
         private final JTextPane objectPane = readOnlyPane();
@@ -173,7 +169,6 @@ public class AssemblerGUI extends JFrame {
         Content() {
             super(new BorderLayout());
 
-            // ---------- toolbar ----------
             JPanel toolbar = new JPanel(new BorderLayout());
             toolbar.putClientProperty("role", "toolbar");
 
@@ -202,7 +197,6 @@ public class AssemblerGUI extends JFrame {
             toolbar.add(rightBtns, BorderLayout.EAST);
             add(toolbar, BorderLayout.NORTH);
 
-            // ---------- source editor with line numbers ----------
             sourcePane.setFont(MONO);
             sourcePane.setText(SAMPLE);
             sourcePane.getDocument().addDocumentListener(new DocumentListener() {
@@ -221,7 +215,6 @@ public class AssemblerGUI extends JFrame {
             left.add(header("ASSEMBLY SOURCE"), BorderLayout.NORTH);
             left.add(sourceScroll, BorderLayout.CENTER);
 
-            // ---------- result tabs ----------
             tabs.setUI(new FlatTabsUI());
             tabs.setOpaque(true);
             tabs.setBorder(null);
@@ -255,7 +248,6 @@ public class AssemblerGUI extends JFrame {
             split.setResizeWeight(0.35);
             add(split, BorderLayout.CENTER);
 
-            // ---------- status bar ----------
             JPanel bar = new JPanel(new BorderLayout());
             bar.putClientProperty("role", "status");
             status.setFont(UI_FONT);
@@ -266,7 +258,6 @@ public class AssemblerGUI extends JFrame {
             bar.add(hint, BorderLayout.EAST);
             add(bar, BorderLayout.SOUTH);
 
-            // Ctrl+Enter
             getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control ENTER"), "assemble");
             getActionMap().put("assemble", new AbstractAction() {
                 @Override public void actionPerformed(ActionEvent e) { assemble(); }
@@ -276,9 +267,7 @@ public class AssemblerGUI extends JFrame {
             applyTheme();
         }
 
-        // --------------------------------------------------------------
-        // Assemble (same pipeline as Main.java)
-        // --------------------------------------------------------------
+
 
         void assemble() {
             clearResults();
@@ -409,9 +398,6 @@ public class AssemblerGUI extends JFrame {
             tabs.setTitleAt(tabs.getTabCount() - 1, "Trace / Errors");
         }
 
-        // --------------------------------------------------------------
-        // Files
-        // --------------------------------------------------------------
 
         private void openFile() {
             JFileChooser fc = new JFileChooser();
@@ -475,9 +461,6 @@ public class AssemblerGUI extends JFrame {
             JOptionPane.showMessageDialog(this, msg, "Error", JOptionPane.ERROR_MESSAGE);
         }
 
-        // --------------------------------------------------------------
-        // Theme
-        // --------------------------------------------------------------
 
         void applyTheme() {
             setBackground(theme.bg);
